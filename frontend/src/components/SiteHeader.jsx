@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, Phone, X } from "lucide-react";
-import BrandMark from "./BrandMark.jsx";
-import { DotGrid } from "./Motifs.jsx";
+import { Check, Mail, Menu, Phone, X } from "lucide-react";
 import { company } from "../data/content.js";
-import { container } from "../lib/styles.js";
+import "./site-header.css";
 
 const NAV_ITEMS = [
   { to: "/", label: "Home" },
@@ -16,125 +14,114 @@ const NAV_ITEMS = [
   { to: "/contact", label: "Contact" },
 ];
 
-// Routes that open with a dark hero: the header starts transparent there and
-// gains a solid background on scroll. Everywhere else it is always solid.
-const HERO_ROUTES = new Set(NAV_ITEMS.map((item) => item.to));
-
-function navLinkClass({ isActive }) {
-  return [
-    "rounded-md px-2.5 py-2 text-sm font-medium transition-colors xl:px-3",
-    isActive
-      ? "text-white underline decoration-brand-200 underline-offset-[7px]"
-      : "text-white/95 hover:bg-white/10 hover:text-white",
-  ].join(" ");
+function BrandDisc() {
+  return (
+    <span className="nav-brand-disc">
+      <img src="/apple-touch-icon.png" width="44" height="44" alt="" />
+    </span>
+  );
 }
 
-/**
- * Full-screen mobile menu. Rendered through a portal to <body>: the header's
- * backdrop-blur creates a CSS containing block that would otherwise clip this
- * fixed overlay to the header strip.
- */
+function CopyEmail() {
+  const [state, setState] = useState("idle");
+  const composeLink = useRef(null);
+  const button = useRef(null);
+
+  useEffect(() => {
+    if (state === "compose") composeLink.current?.focus();
+    if (state !== "copied") return;
+    const timer = window.setTimeout(() => setState("idle"), 1800);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(company.email);
+      setState("copied");
+    } catch {
+      setState("compose");
+    }
+  }
+
+  return (
+    <div className="nav-email-wrap">
+      <button type="button" ref={button} className="nav-email" data-state={state}
+        aria-label="Copy email address" onClick={copy} hidden={state === "compose"}>
+        <span className="nav-email-window" aria-hidden="true">
+          <span className="nav-email-track">
+            <span><Mail size={15} />Copy email</span>
+            <span>Copy address</span>
+            <span><Check className="nav-copy-check" size={18} strokeWidth={2.8} />Copied</span>
+          </span>
+        </span>
+      </button>
+      {state === "compose" && (
+        <a className="nav-email" ref={composeLink} href={`mailto:${company.email}`}
+          onBlur={() => setState("idle")}
+          onKeyDown={e => {
+            if (e.key === "Escape") {
+              setState("idle");
+              requestAnimationFrame(() => button.current?.focus());
+            }
+          }}>Open email app</a>
+      )}
+      <span role="status" className="sr-only">
+        {state === "copied" && "Email address copied."}
+        {state === "compose" && "Copy unavailable. You can open your email app instead."}
+      </span>
+    </div>
+  );
+}
+
 function MobileMenu({ panelRef, onClose }) {
   return (
-    <div
-      id="mobile-menu"
-      ref={panelRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Site navigation"
-      className="on-dark fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-brand-950"
-    >
-      <DotGrid className="pointer-events-none absolute inset-0 h-full w-full text-white/[0.05]" id="menu-dots" />
-      <div className={`${container} relative flex h-[4.75rem] shrink-0 items-center justify-between`}>
-        <span className="flex items-center">
-          <BrandMark alt="" className="h-12 w-auto max-h-12" />
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close menu"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white"
-        >
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
-      </div>
-      <nav aria-label="Primary mobile" className={`${container} relative mt-6 flex flex-1 flex-col`}>
-        <ul className="space-y-1">
-          {NAV_ITEMS.map((item) => (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                onClick={onClose}
-                end={item.to === "/"}
-                className={({ isActive }) =>
-                  [
-                    "block rounded-lg px-4 py-3 font-display text-2xl font-semibold transition",
-                    isActive ? "bg-white/10 text-accent-300" : "text-white hover:bg-white/5",
-                  ].join(" ")
-                }
-              >
-                {item.label}
-              </NavLink>
-            </li>
+    <div className="nav-dialog" id="mobile-menu" role="dialog" aria-modal="true"
+      aria-label="Site navigation" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="nav-dialog-card on-dark" ref={panelRef}>
+        <div className="flex items-center justify-between">
+          <BrandDisc />
+          <button type="button" className="nav-menu-toggle" onClick={onClose} aria-label="Close menu">
+            <X size={21} aria-hidden="true" />
+          </button>
+        </div>
+        <nav aria-label="Primary mobile" className="nav-menu-links">
+          {NAV_ITEMS.map(({ to, label }) => (
+            <NavLink key={to} end={to === "/"} to={to} onClick={onClose}>{label}</NavLink>
           ))}
-        </ul>
-        <Link
-          to="/contact#brief"
-          onClick={onClose}
-          className="mt-8 inline-flex items-center justify-center rounded-full bg-accent-400 px-6 py-3.5 text-base font-semibold text-brand-950"
-        >
-          Request a Consultation
-        </Link>
-        <a
-          href={company.phones[0].href}
-          className="mb-10 mt-4 inline-flex items-center justify-center gap-2 text-sm font-medium text-brand-100"
-        >
-          <Phone className="h-4 w-4" aria-hidden="true" />
-          {company.phones[0].display}
+        </nav>
+        <Link to="/contact#brief" onClick={onClose} className="nav-consult">Request a consultation</Link>
+        <a href={company.phones[0].href} className="nav-phone">
+          <Phone size={15} aria-hidden="true" /> {company.phones[0].display}
         </a>
-      </nav>
+      </div>
     </div>
   );
 }
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const panelRef = useRef(null);
   const toggleRef = useRef(null);
   const location = useLocation();
 
-  const solid = scrolled || !HERO_ROUTES.has(location.pathname);
+  useEffect(() => { setOpen(false); }, [location.key]);
 
   useEffect(() => {
-    function onScroll() {
-      setScrolled(window.scrollY > 24);
-    }
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Close the mobile menu whenever the route changes.
-  useEffect(() => {
-    setOpen(false);
-  }, [location.key]);
-
-  // Focus trap + Escape + scroll lock while the mobile menu is open.
-  useEffect(() => {
-    if (!open) return undefined;
+    if (!open) return;
     const panel = panelRef.current;
-    const previouslyFocused = document.activeElement;
-    panel?.querySelector("a, button")?.focus();
-
+    const toggle = toggleRef.current;
+    panel.querySelector("button")?.focus();
+    const desktop = window.matchMedia("(min-width: 60rem)");
+    function closeOnDesktop() {
+      if (desktop.matches) setOpen(false);
+    }
     function onKeyDown(event) {
       if (event.key === "Escape") {
         setOpen(false);
         return;
       }
-      if (event.key !== "Tab" || !panel) return;
-      const focusables = panel.querySelectorAll("a[href], button:not([disabled])");
-      if (focusables.length === 0) return;
+      if (event.key !== "Tab") return;
+      const focusables = panel.querySelectorAll("a[href], button");
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -145,59 +132,35 @@ export default function SiteHeader() {
         first.focus();
       }
     }
-
-    document.addEventListener("keydown", onKeyDown);
-    const prevOverflow = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    desktop.addEventListener("change", closeOnDesktop);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = prevOverflow;
-      (previouslyFocused ?? toggleRef.current)?.focus?.({ preventScroll: true });
+      document.body.style.overflow = previousOverflow;
+      if (!desktop.matches) toggle?.focus({ preventScroll: true });
     };
   }, [open]);
 
   return (
-    <header
-      className={`on-dark fixed inset-x-3 z-50 transition-[top,background-color,box-shadow] duration-200 motion-reduce:transition-none sm:inset-x-5 ${
-        solid
-          ? "top-2 rounded-2xl bg-brand-950/95 shadow-md shadow-brand-950/15 backdrop-blur-md"
-          : "top-3 rounded-t-[1.5rem] bg-linear-to-b from-brand-950/55 to-transparent sm:top-5 sm:rounded-t-[2rem]"
-      }`}
-    >
-      <div className="mx-auto flex h-[4.25rem] w-full max-w-[100rem] items-center gap-3 px-4 sm:h-[4.75rem] sm:px-6 lg:gap-6 lg:px-9">
-        <Link to="/" className="mr-auto flex shrink-0 items-center rounded-md" aria-label="MASF & Partners Limited — home">
-          <BrandMark alt="" className="h-11 w-auto sm:h-12" />
-        </Link>
-
-        <nav aria-label="Primary" className="hidden items-center lg:flex">
-          {NAV_ITEMS.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.to === "/"} className={navLinkClass}>
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <Link
-            to="/contact#brief"
-            className="hidden min-h-11 items-center rounded-full border border-white/30 bg-brand-950/45 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-950 sm:inline-flex"
-          >
-            Request a Consultation
-          </Link>
-          <button
-            ref={toggleRef}
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label="Open menu"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-brand-950/35 text-white hover:bg-brand-950/60 lg:hidden"
-          >
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
+    <header className="site-nav on-dark">
+      <Link to="/" className="nav-brand" aria-label="MASF & Partners Limited — home"><BrandDisc /></Link>
+      <nav className="nav-desktop-links" aria-label="Primary">
+        {NAV_ITEMS.map(({ to, label }) => (
+          <NavLink key={to} to={to} end={to === "/"} className="nav-link" aria-label={label}>
+            <span className="nav-label-window" aria-hidden="true">
+              <span className="nav-label" data-label={label}>{label}</span>
+            </span>
+          </NavLink>
+        ))}
+      </nav>
+      <CopyEmail />
+      <button type="button" ref={toggleRef} className="nav-menu-toggle" aria-label="Open menu"
+        aria-expanded={open} aria-controls={open ? "mobile-menu" : undefined} onClick={() => setOpen(true)}>
+        <Menu size={21} aria-hidden="true" />
+      </button>
       {open && createPortal(<MobileMenu panelRef={panelRef} onClose={() => setOpen(false)} />, document.body)}
     </header>
   );

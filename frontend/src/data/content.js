@@ -92,8 +92,9 @@ export const pillars = [
     id: "environmental",
     icon: Leaf,
     title: "Environmental Consultancy",
+    image: "/visuals/air-quality-fieldwork.webp",
     summary:
-      "Environmental impact assessments, audits and monitoring supported by our own field instruments.",
+      "Impact assessments, air and water monitoring, and water treatment plant design.",
     intro:
       "Our environmental panel brings together fourteen specialists, including ecologists, chemists, soil scientists and air-quality experts. The team carries out impact assessments, audits and field monitoring.",
     services: [
@@ -138,6 +139,7 @@ export const pillars = [
     id: "power",
     icon: Zap,
     title: "Electrical & Mechanical Engineering",
+    image: "/visuals/substation-inspection.webp",
     summary:
       "Overhead lines, transformer installations, switchgear and building services.",
     intro:
@@ -174,8 +176,9 @@ export const pillars = [
     id: "ict",
     icon: Satellite,
     title: "ICT & Telecommunications",
+    image: "/visuals/hotel-intercom.webp",
     summary:
-      "VSAT, wireless broadband, structured networks and unified communications for operations that cannot afford to be offline.",
+      "Wireless broadband, satellite links, building networks and intercoms.",
     intro:
       "We connect operations that cannot afford to be offline — military training facilities, hotels, hospitals and offices — with satellite links, wireless broadband, structured networks and unified communications, installed and supported by our own technologists.",
     services: [
@@ -210,8 +213,9 @@ export const pillars = [
     id: "safety",
     icon: ShieldCheck,
     title: "Safety & Security",
+    image: "/visuals/security-camera.webp",
     summary:
-      "CCTV surveillance, fire and safety systems, and the project management discipline to deliver them right.",
+      "CCTV installation, fire safety systems and operator training.",
     intro:
       "Protection engineered into the building: surveillance that watches what matters, fire and safety systems that respond when it counts, and structured project management that delivers the whole scope on programme.",
     services: [
