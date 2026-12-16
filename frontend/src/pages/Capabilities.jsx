@@ -4,68 +4,64 @@ import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { equipment } from "../data/content.js";
-import usePageMeta from "../lib/usePageMeta.js";
-import { card, container } from "../lib/styles.js";
+import { container } from "../lib/styles.js";
 
 const WORKFLOW = [
   {
     icon: Truck,
     title: "Mobilise",
-    detail: "Instruments are in-house, calibrated and ready — field teams deploy in days, not weeks.",
+    detail: "Agree the study area, sampling locations and measurements the client needs.",
   },
   {
     icon: Gauge,
     title: "Measure",
-    detail: "Air, water, noise, light, radiation and particulates captured on site, logged digitally.",
+    detail: "Select the field instruments and record readings and site observations.",
   },
   {
     icon: LineChart,
     title: "Analyse",
-    detail: "Our fourteen-specialist panel interprets results against Nigerian and international limits.",
+    detail: "Draw on specialists in ecology, chemistry, air quality and other disciplines to interpret the findings.",
   },
   {
     icon: FileCheck2,
     title: "Report",
-    detail: "Findings arrive as regulator-ready documentation with a defensible chain of custody.",
+    detail: "Present the results, their implications for the site and recommended follow-up.",
   },
 ];
 
 export default function Capabilities() {
-  usePageMeta(
-    "Capabilities & Equipment",
-    "MASF & Partners' company-owned instrument fleet: GrayWolf air quality meters, WHO/UNICEF-standard mobile water laboratory, UAV survey drone, BOD testing and RF/EMF analysis."
-  );
-
   return (
     <>
       <PageHero
         eyebrow="Capabilities & equipment"
-        title="Data you can defend starts with instruments we own"
-        lede="Renting equipment means waiting, unknown calibration and gaps in the chain of custody. Our environmental practice runs on a company-owned fleet — mobilised at short notice for every study we sign."
+        title="Equipment for environmental fieldwork"
+        lede="Our team measures air, water, noise and electromagnetic fields, and uses aerial surveys to document site conditions."
         motif="circuit"
-        stat={{ value: "7", label: "Instrument systems owned and calibrated in-house" }}
+        stat={{ value: String(equipment.length), label: "Company-owned instrument systems" }}
       />
 
-      <section className="py-16 sm:py-20 lg:py-24">
+      <section aria-labelledby="field-instruments" className="py-16 sm:py-20 lg:py-24">
         <div className={container}>
-          <SectionHeading
-            eyebrow="The instrument fleet"
-            title="Seven systems, one standard: measurable proof"
-          />
-          <ul className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <h2 id="field-instruments" tabIndex={-1} className="scroll-mt-28 text-balance font-display text-3xl font-bold tracking-tight text-brand-950 sm:text-4xl">
+            Field instruments and their uses
+          </h2>
+          <p className="mt-3 text-sm text-slate-600">Equipment illustrations are based on the instruments in our company profile.</p>
+          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:mt-10 lg:grid-cols-3">
             {equipment.map((item, index) => (
-              <Reveal as="li" key={item.name} delay={(index % 3) * 70} className="h-full">
-                <div className={`${card} flex h-full flex-col`}>
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-200">
-                    <item.icon className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-4 font-display text-base font-bold leading-snug text-brand-950">
+              <Reveal as="li" key={item.name} delay={(index % 3) * 70} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <img
+                  src={item.image}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="block aspect-[3/2] w-full border-b border-slate-100 bg-slate-50 object-cover"
+                />
+                <div className="p-5 sm:p-6">
+                  <h3 className="text-balance font-display text-lg font-semibold leading-snug text-brand-950">
                     {item.name}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.spec}</p>
-                  <p className="mt-3 border-t border-slate-100 pt-3 text-sm leading-relaxed text-brand-800">
-                    {item.benefit}
-                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-brand-800">{item.benefit}</p>
                 </div>
               </Reveal>
             ))}
@@ -78,7 +74,6 @@ export default function Capabilities() {
           <SectionHeading
             eyebrow="Field to report"
             title="How a MASF study runs"
-            lede="A disciplined four-step workflow keeps every measurement traceable from the field notebook to the final signature."
             center
           />
           <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -100,8 +95,8 @@ export default function Capabilities() {
 
       <div className="h-16 sm:h-20" />
       <CtaBand
-        title="Need monitoring you can take to a regulator?"
-        lede="Tell us the parameters, the site and the deadline. We will scope the survey, mobilise the instruments and deliver documentation built for scrutiny."
+        title="Planning a field survey?"
+        lede="Tell us what you need to measure, where the site is and when you need the results."
       />
     </>
   );

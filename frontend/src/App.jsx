@@ -1,4 +1,5 @@
 import { Route, Routes } from "react-router-dom";
+import usePageMeta from "./lib/usePageMeta.js";
 import ScrollManager from "./components/ScrollManager.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
@@ -13,6 +14,7 @@ import Projects from "./pages/Projects.jsx";
 import Services from "./pages/Services.jsx";
 
 export default function App() {
+  usePageMeta();
   return (
     <div className="flex min-h-screen flex-col">
       <a

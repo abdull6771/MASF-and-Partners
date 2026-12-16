@@ -3,34 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MASF &amp; Partners Limited — Environmental &amp; Engineering Consultancy, Abuja</title>
-    <meta
-      name="description"
-      content="MASF & Partners Limited is a COREN-led environmental and engineering consultancy in Abuja, Nigeria — delivering EIA studies, 33KV power infrastructure, ICT networks and safety systems since 2013."
-    />
+    <!-- page metadata -->
+    <title data-page-meta>MASF &amp; Partners Limited</title>
+    <!-- end page metadata -->
     <meta name="theme-color" content="#071f3d" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!--
-      Open Graph. The placeholder domain below is rewritten at build time:
-      set VITE_SITE_URL (see frontend/.env.example) and `npm run build`
-      replaces every occurrence with the real domain.
-    -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="MASF & Partners Limited" />
-    <meta property="og:title" content="MASF & Partners Limited — Environmental & Engineering Consultancy" />
-    <meta
-      property="og:description"
-      content="Let our services be your advantage. EIA studies, power infrastructure, ICT networks and safety systems — delivered from Abuja since 2013."
-    />
     <meta property="og:locale" content="en_NG" />
-    <meta property="og:url" content="https://masfpartners.example/" />
-    <meta property="og:image" content="https://masfpartners.example/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://masfpartners.example/og-image.png" />
 
     <!-- Fonts are self-hosted via @fontsource (bundled by Vite) — no third-party requests. -->
 
@@ -40,8 +25,8 @@
         "@graph": [
           {
             "@type": "Organization",
-            "@id": "#organization",
-            "url": "https://masfpartners.example/",
+            "@id": "/#organization",
+            "url": "/",
             "name": "MASF & Partners Limited",
             "legalName": "MASF & Partners Limited",
             "slogan": "Let our services be your advantage.",
@@ -68,10 +53,10 @@
           },
           {
             "@type": ["LocalBusiness", "ProfessionalService"],
-            "@id": "#localbusiness",
+            "@id": "/#localbusiness",
             "name": "MASF & Partners Limited",
             "description": "Environmental and engineering consultancy: environmental impact assessment, electrical and mechanical engineering, ICT and telecommunications, safety and security systems.",
-            "parentOrganization": { "@id": "#organization" },
+            "parentOrganization": { "@id": "/#organization" },
             "email": "masfpartnerslimited@gmail.com",
             "telephone": ["+2349038187814", "+2348059405483", "+2348187189622"],
             "address": {

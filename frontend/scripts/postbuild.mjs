@@ -1,54 +1,39 @@
-// Post-build step (runs automatically via `npm run build`):
-//   1. Writes dist/sitemap.xml and dist/robots.txt for the public routes.
-//   2. Replaces the placeholder domain in dist/index.html (og:url, og:image,
-//      JSON-LD) with VITE_SITE_URL when it is set.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadEnv } from "vite";
+import { publicRoutes, renderPageHead } from "../src/lib/pageMetadata.js";
 
-const PLACEHOLDER = "https://masfpartners.example";
-const ROUTES = ["/", "/about", "/services", "/projects", "/capabilities", "/contact"];
-
-const distDir = resolve(dirname(fileURLToPath(import.meta.url)), "..", "dist");
-if (!existsSync(distDir)) {
-  console.error("postbuild: dist/ not found — run `vite build` first.");
-  process.exit(1);
+const frontend = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = resolve(frontend, "dist");
+const configuredUrl = loadEnv("production", frontend, "VITE_").VITE_SITE_URL?.trim();
+let origin = "";
+if (configuredUrl) {
+  const url = new URL(configuredUrl);
+  if (!["http:", "https:"].includes(url.protocol) || url.pathname !== "/" || url.username || url.password || url.search || url.hash) {
+    throw new Error("Set VITE_SITE_URL to the site's HTTP or HTTPS origin, for example https://your-domain.tld.");
+  }
+  origin = url.origin;
 }
 
-const siteUrl = (process.env.VITE_SITE_URL || PLACEHOLDER).replace(/\/+$/, "");
-const today = new Date().toISOString().slice(0, 10);
+const template = readFileSync(resolve(dist, "index.html"), "utf8");
+const headSection = /<!-- page metadata -->[\s\S]*?<!-- end page metadata -->/;
+if (!headSection.test(template)) throw new Error("Missing page metadata section in index.html.");
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${ROUTES.map(
-  (route) => `  <url>
-    <loc>${siteUrl}${route === "/" ? "/" : route}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>${route === "/" ? "1.0" : "0.7"}</priority>
-  </url>`
-).join("\n")}
-</urlset>
-`;
-writeFileSync(resolve(distDir, "sitemap.xml"), sitemap);
+for (const route of [...publicRoutes, "/admin", "/404"]) {
+  const metadata = `<!-- page metadata -->\n    ${renderPageHead(route, origin)}\n    <!-- end page metadata -->`;
+  const filename = route === "/" ? "index.html" : `${route.slice(1)}.html`;
+  writeFileSync(resolve(dist, filename), template.replace(headSection, () => metadata));
+}
 
-const robots = `User-agent: *
-Allow: /
-Disallow: /admin
-
-Sitemap: ${siteUrl}/sitemap.xml
-`;
-writeFileSync(resolve(distDir, "robots.txt"), robots);
-
-const indexPath = resolve(distDir, "index.html");
-const html = readFileSync(indexPath, "utf8");
-writeFileSync(indexPath, html.replaceAll(PLACEHOLDER, siteUrl));
-
-if (siteUrl === PLACEHOLDER) {
-  console.warn(
-    "postbuild: VITE_SITE_URL is not set — sitemap/robots/og tags use the placeholder domain. " +
-      "Set VITE_SITE_URL to the production domain before deploying."
-  );
+const robots = ["User-agent: *", "Allow: /", "Disallow: /admin"];
+const sitemapPath = resolve(dist, "sitemap.xml");
+if (origin) {
+  const urls = publicRoutes.map((route) => `  <url><loc>${origin}${route}</loc></url>`).join("\n");
+  writeFileSync(sitemapPath, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  robots.push("", `Sitemap: ${origin}/sitemap.xml`);
 } else {
-  console.log(`postbuild: sitemap.xml, robots.txt and meta tags written for ${siteUrl}`);
+  rmSync(sitemapPath, { force: true });
+  console.warn("VITE_SITE_URL is unset. Using relative page URLs. Set the production origin to generate a sitemap.");
 }
+writeFileSync(resolve(dist, "robots.txt"), robots.join("\n") + "\n");

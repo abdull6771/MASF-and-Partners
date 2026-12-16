@@ -8,9 +8,9 @@ const CATEGORY_DOTS = {
   "Safety & Security": "bg-emerald-500",
 };
 
-export default function ProjectCard({ project }) {
+export default function ProjectCard({ project, id }) {
   return (
-    <article className={`${card} flex h-full flex-col`}>
+    <article id={id} className={`${card} flex h-full scroll-mt-24 flex-col`}>
       <div className="flex items-center justify-between gap-3">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
           <span
@@ -27,6 +27,11 @@ export default function ProjectCard({ project }) {
         {project.location}
       </p>
       <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{project.description}</p>
+      {project.beforeIncorporation && (
+        <p className="mt-3 text-xs font-medium text-slate-600">
+          Team experience before incorporation
+        </p>
+      )}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {project.tags?.map((tag) => (
           <span key={tag} className="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600">

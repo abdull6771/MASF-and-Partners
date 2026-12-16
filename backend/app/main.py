@@ -13,6 +13,7 @@ from __future__ import annotations
 import hmac
 import json
 import logging
+import mimetypes
 import os
 import re
 import smtplib
@@ -28,7 +29,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field, ValidationError, field_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -452,22 +453,30 @@ def download_attachment(
 # Single-server deployment: serve the built frontend when frontend/dist exists
 # --------------------------------------------------------------------------
 class SPAStaticFiles(StaticFiles):
-    """Static file server that falls back to index.html for SPA routes."""
+    """Serve generated page files at their public URLs and keep real 404s."""
 
     async def get_response(self, path: str, scope):
-        try:
-            response = await super().get_response(path, scope)
-        except StarletteHTTPException as exc:
-            if exc.status_code == 404:
-                return await super().get_response("index.html", scope)
-            raise
-        if response.status_code == 404:
-            return await super().get_response("index.html", scope)
+        requested = Path(path)
+        if requested.parts[:1] == ("api",):
+            raise StarletteHTTPException(status_code=404)
+        if path in {"404", "404.html"}:
+            response = await super().get_response("404.html", scope)
+            response.status_code = 404
+            return response
+        if len(requested.parts) == 1 and not requested.suffix and path != "index":
+            return await super().get_response(f"{path}.html", scope)
+        response = await super().get_response(path, scope)
+        if requested.suffix == ".html" and response.status_code == 200:
+            public_path = "/" if path == "index.html" else "/" + requested.with_suffix("").as_posix()
+            return RedirectResponse(Request(scope).url.replace(path=public_path), status_code=308)
+        if requested.suffix and response.status_code == 404:
+            raise StarletteHTTPException(status_code=404)
         return response
 
 
 _dist = BACKEND_DIR.parent / "frontend" / "dist"
 if _dist.is_dir():
+    mimetypes.add_type("image/webp", ".webp")
     app.mount("/", SPAStaticFiles(directory=_dist, html=True), name="frontend")
 
 

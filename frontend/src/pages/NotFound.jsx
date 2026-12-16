@@ -1,11 +1,8 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import usePageMeta from "../lib/usePageMeta.js";
 import { btnPrimary, container } from "../lib/styles.js";
 
 export default function NotFound() {
-  usePageMeta("Page not found", "The page you were looking for could not be found.");
-
   return (
     <section className={`${container} flex flex-col items-start pb-24 pt-32 sm:pb-32 sm:pt-40`}>
       <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-600">Error 404</p>

@@ -1,17 +1,17 @@
-import { Award, CalendarDays, MapPin, Target, Telescope, Users } from "lucide-react";
+import { Award, CalendarDays, Download, MapPin, Target, Telescope, Users } from "lucide-react";
 import CtaBand from "../components/CtaBand.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-import { company, coreValues, mission, vision } from "../data/content.js";
-import usePageMeta from "../lib/usePageMeta.js";
+import { boardMembers, company, coreValues, credentials, mission, vision } from "../data/content.js";
 import { card, container, eyebrow } from "../lib/styles.js";
+import "./management.css";
 
 const FACTS = [
   { icon: CalendarDays, label: "Incorporated", value: "23 December 2013 (CAC)" },
   { icon: Award, label: "Registration", value: company.rc },
   { icon: MapPin, label: "Headquarters", value: "Wuse II, Abuja, FCT" },
-  { icon: Users, label: "Team strength", value: "30+ specialists in Abuja" },
+  { icon: Users, label: "Abuja team", value: "33 technical and support staff" },
 ];
 
 function Story() {
@@ -21,25 +21,24 @@ function Story() {
         <Reveal>
           <p className={eyebrow}>Our story</p>
           <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-brand-950 sm:text-4xl">
-            Built in Abuja. Measured against the best.
+            Environmental science and engineering in Abuja
           </h2>
           <div className="mt-6 space-y-5 text-base leading-relaxed text-slate-600">
             <p>
-              MASF &amp; Partners Limited was established in 2013 and incorporated with the Corporate
-              Affairs Commission ({company.rc}) to bring two disciplines that usually sit in separate
-              firms — environmental science and hard engineering — under one accountable roof.
+              MASF &amp; Partners Limited was incorporated on 23 December 2013. From Wuse II,
+              Abuja, we provide environmental consultancy, electrical and mechanical engineering,
+              communications and safety services.
             </p>
             <p>
-              That combination is deliberate. The projects our clients undertake, from fuel depots to
-              training barracks, need power, connectivity and security delivered <em>and</em> the
-              environmental evidence to permit, finance and defend them. We field both: a
-              fourteen-specialist environmental panel working alongside electrical, mechanical, civil
-              and ICT engineers, supported by twelve field electricians and our own instrument fleet.
+              Our Abuja team includes electrical, mechanical and civil engineers, communications
+              technologists and twelve electricians. Our environmental panel draws on fourteen
+              specialists in fields including ecology, water and soil science, air quality,
+              health and socio-economics.
             </p>
             <p>
-              Today we serve government ministries and agencies, industrial and commercial operators,
-              hotels, hospitals and corporate offices — with every statutory registration a Nigerian
-              procurement process demands, current and verifiable.
+              Clients can engage the team for an individual study or installation, or for a
+              brief spanning several disciplines. In Lugbe, for example, our work on a hotel's
+              transformer installation was inspected in October 2026.
             </p>
           </div>
         </Reveal>
@@ -63,6 +62,76 @@ function Story() {
             </ul>
           </div>
         </Reveal>
+      </div>
+    </section>
+  );
+}
+
+const portraitPaths = new Set(Object.keys(import.meta.glob("/public/team/*.jpg")));
+
+function ManagementGroup({ title, members }) {
+  return (
+    <div className="mt-12 sm:mt-16">
+      <h3 className="text-lg font-medium text-brand-950 sm:text-xl">{title}</h3>
+      <ul className="management-profiles">
+        {members.map(({ name, portrait, initials, role, credentials }) => (
+          <li key={name}>
+            <div className="management-portrait" aria-hidden="true">
+              {initials}
+              {portraitPaths.has(`/public/team/${portrait}`) && (
+                <img src={`/team/${portrait}`} alt="" width="112" height="112" loading="lazy" />
+              )}
+            </div>
+            <h4 className="mt-4 font-display text-base font-semibold text-brand-950">{name}</h4>
+            <p className="mt-1 text-sm leading-snug text-brand-900">{role}</p>
+            {credentials && <p className="mt-2 text-xs text-slate-600">{credentials}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function BoardOfDirectors() {
+  return (
+    <section id="board-of-directors" aria-labelledby="board-title" className="management-section scroll-mt-24 py-14 text-center sm:py-20">
+      <div className={container}>
+        <h2 id="board-title" className="font-display text-4xl font-semibold tracking-tight text-brand-950 sm:text-5xl">
+          Management
+        </h2>
+        <ManagementGroup title="Board officers" members={boardMembers.filter(member => member.role !== "Director")} />
+        <ManagementGroup title="Board of Directors" members={boardMembers.filter(member => member.role === "Director")} />
+      </div>
+    </section>
+  );
+}
+
+function CompanyRecords() {
+  return (
+    <section id="company-records" aria-labelledby="records-title" className="scroll-mt-20 border-t border-slate-200 py-14 sm:py-16">
+      <div className={container}>
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <h2 id="records-title" className="font-display text-2xl font-bold text-brand-950 sm:text-3xl">
+              Registrations and clearance dates
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
+              These dates are taken from our company records. Contact our Abuja office for the documents required for a tender.
+            </p>
+          </div>
+          <a href={company.profilePdf} download className="inline-flex items-center gap-2 rounded-full border border-brand-300 px-5 py-2.5 text-sm font-semibold text-brand-800 hover:bg-brand-50">
+            <Download className="h-4 w-4" aria-hidden="true" /> Company profile (PDF)
+          </a>
+        </div>
+        <dl className="mt-7 grid gap-x-12 sm:grid-cols-2">
+          {credentials.map((record) => (
+            <div key={record.name} className="border-t border-slate-200 py-4">
+              <dt className="font-display font-semibold text-brand-950">{record.name}</dt>
+              <dd className="mt-1 text-sm text-slate-600">{record.issuer}</dd>
+              <dd className="mt-1 text-sm font-medium text-brand-800">{record.status}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
@@ -120,21 +189,18 @@ function VisionMissionValues() {
 }
 
 export default function About() {
-  usePageMeta(
-    "About",
-    "Established 2013 in Abuja (RC 1161410): the story, vision, mission and values of MASF & Partners Limited."
-  );
-
   return (
     <>
       <PageHero
         eyebrow="About MASF & Partners"
         title="Two disciplines. One accountable firm."
-        lede="Environmental science and hard engineering rarely live under one roof. Since 2013, that combination has been our advantage — and our clients'."
+        lede="Our engineers, environmental specialists and field crews work together on studies and installations for public and private clients."
         motif="topo"
         stat={{ value: "2013", label: "Established in Abuja · RC 1161410" }}
       />
       <Story />
+      <BoardOfDirectors />
+      <CompanyRecords />
       <VisionMissionValues />
       <CtaBand />
     </>

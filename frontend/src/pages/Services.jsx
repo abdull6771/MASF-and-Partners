@@ -5,7 +5,6 @@ import CtaBand from "../components/CtaBand.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
 import { pillars } from "../data/content.js";
-import usePageMeta from "../lib/usePageMeta.js";
 import { container, eyebrow } from "../lib/styles.js";
 
 /** One expandable service row (accessible accordion item). */
@@ -83,7 +82,7 @@ function PillarSection({ pillar, indexOffset }) {
             </h2>
             <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600">{pillar.intro}</p>
             <Link
-              to="/contact"
+              to={`/contact?service=${encodeURIComponent(pillar.id)}#brief`}
               className="mt-6 inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-brand-700 transition hover:text-brand-900"
             >
               Discuss your {pillar.title} brief
@@ -111,17 +110,12 @@ function PillarSection({ pillar, indexOffset }) {
 }
 
 export default function Services() {
-  usePageMeta(
-    "Services",
-    "Environmental consultancy, electrical & mechanical engineering, ICT & telecommunications, and safety & security — twenty services across four pillars, delivered in-house."
-  );
-
   return (
     <>
       <PageHero
         eyebrow="Services"
         title="Four pillars. Twenty ways to put them to work."
-        lede="Every service below is delivered by our own engineers, technologists and environmental specialists — one firm accountable for the whole scope."
+        lede="Explore our environmental, engineering, communications and safety services. Choose a discipline to see what our team can provide."
         motif="circuit"
         stat={{ value: "20", label: "Specialist services across four pillars" }}
       >

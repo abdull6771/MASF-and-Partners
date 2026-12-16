@@ -35,10 +35,10 @@ backend on port 8000, so the contact form works end-to-end with no CORS setup.
 
 ## Features
 
-- **6 public pages** — Home, About (story, board, org structure, HSE policy),
-  Services (4 pillars / 20 expandable services), Projects (filterable),
-  Capabilities (owned instrument fleet), Contact (validated form with optional
-  file attachment).
+- **6 public pages** — Home, About (company facts and dated credentials),
+  Services (20 expandable services), Projects (filterable portfolio and dated
+  provisional approvals), Capabilities (illustrated field equipment), and
+  Contact (service-specific enquiries with optional file attachments).
 - **Contact pipeline** — submissions are validated (client + server),
   rate-limited per IP, honeypot-filtered, stored in SQLite with the uploaded
   RFQ/tender document, optionally emailed to the company inbox, and optionally
@@ -49,7 +49,7 @@ backend on port 8000, so the contact form works end-to-end with no CORS setup.
 - **WhatsApp click-to-chat** — floating button site-wide plus a contact-page
   entry (number configured in `frontend/src/data/content.js`).
 - **Company profile PDF** — generated, brand-styled 3-page profile at
-  `/downloads/MASF-Partners-Company-Profile.pdf`, linked from the footer.
+  `/downloads/MASF-Partners-Company-Profile.pdf`, linked from About and the footer.
 - **SEO** — per-page meta, JSON-LD Organization + LocalBusiness, generated
   `sitemap.xml` + `robots.txt`, Open Graph tags with a branded 1200×630 share
   image (`/og-image.png`).
@@ -133,8 +133,9 @@ daily Windows Task Scheduler job or a volume snapshot in Docker.
   `prefers-reduced-motion`.
 - **Accessibility** — semantic landmarks, correct heading order, skip link,
   focus-trapped mobile menu, ARIA accordions and form-error associations.
-- **Honest claims** — copy derives from the company profile only; the Projects
-  page notes that 2006–2009 engagements predate the 2013 incorporation.
+- **Project attribution** — individual project cards identify work completed
+  before incorporation in 2013. Utility approvals are listed separately with
+  their issue dates. The public profile summarises the company records.
 
 ## Customisation guide
 
@@ -144,7 +145,7 @@ daily Windows Task Scheduler job or a volume snapshot in Docker.
 | All copy, projects, team | `frontend/src/data/content.js` — one data module drives every page                        |
 | Add a project            | Append to `projects` in `content.js` (`category`, optional `featured: true`)              |
 | Add testimonials         | Fill the `testimonials` array in `content.js` — the Home section appears automatically     |
-| Board portraits          | Drop images into `frontend/public/team/` with the filenames listed in `frontend/public/team/README.txt` — cards swap from branded placeholders automatically |
+| Instrument images        | `frontend/public/equipment/`, referenced by each equipment entry in `content.js` |
 | WhatsApp number          | `company.whatsapp` in `content.js`                                                        |
 | Regenerate profile PDF   | Edit + run `backend/scripts/generate_profile_pdf.py` (needs `pip install -r backend/requirements-dev.txt`) |
 | Regenerate share image   | `backend/scripts/generate_og_image.py`                                                    |
@@ -159,8 +160,6 @@ daily Windows Task Scheduler job or a volume snapshot in Docker.
       test enquiry end-to-end.
 - [ ] Set a strong `MASF_ADMIN_TOKEN` and share it only with staff.
 - [ ] Verify the social profile URLs in `content.js` match the live accounts.
-- [ ] Replace the SVG monogram with the real company logo
-      (`frontend/src/components/BrandMark.jsx`, `frontend/public/favicon.svg`).
 - [ ] Add real project/team photos when available.
 - [ ] Add client testimonials (see Customisation).
 - [ ] Create a **Google Business Profile** for “MASF & Partners Limited, Wuse

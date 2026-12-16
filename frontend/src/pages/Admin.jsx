@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AlertCircle, Download, Inbox, KeyRound, Loader2, LogOut, RefreshCw } from "lucide-react";
-import usePageMeta from "../lib/usePageMeta.js";
 import { container } from "../lib/styles.js";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -12,17 +11,6 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
  * site navigation and is disallowed in robots.txt.
  */
 export default function Admin() {
-  usePageMeta("Enquiries admin", "Staff-only listing of website enquiries.");
-
-  // Keep this page out of search engines.
-  useEffect(() => {
-    const meta = document.createElement("meta");
-    meta.name = "robots";
-    meta.content = "noindex, nofollow";
-    document.head.appendChild(meta);
-    return () => meta.remove();
-  }, []);
-
   const [tokenInput, setTokenInput] = useState("");
   const [token, setToken] = useState("");
   const [submissions, setSubmissions] = useState([]);

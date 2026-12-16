@@ -1,0 +1,62 @@
+.management-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(124deg, var(--color-brand-100), var(--color-brand-50) 74%, #f5faff);
+}
+
+.management-section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 54%;
+  background: repeating-radial-gradient(ellipse at 220% 90%, transparent 0 25px, rgb(15 71 126 / 9%) 26px, transparent 27px);
+  mask-image: linear-gradient(110deg, transparent, black);
+}
+
+.management-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem 1rem;
+  margin: 2rem auto 0;
+}
+
+.management-profiles li {
+  flex: 0 0 min(11.5rem, calc(50% - .5rem));
+}
+
+.management-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: clamp(5rem, 10vw, 7rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--color-brand-700), var(--color-brand-950));
+  box-shadow: inset 0 0 0 1px rgb(7 31 61 / 8%);
+  font: 500 clamp(1.65rem, 3vw, 2.4rem)/1 var(--font-display);
+  letter-spacing: -.045em;
+  color: white;
+}
+
+.management-profiles li:nth-child(3n + 2) .management-portrait {
+  background: linear-gradient(145deg, var(--color-brand-200), var(--color-brand-300));
+  color: var(--color-brand-950);
+}
+
+.management-profiles li:nth-child(3n) .management-portrait {
+  background: linear-gradient(145deg, var(--color-accent-200), var(--color-accent-400));
+  color: var(--color-brand-950);
+}
+
+.management-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+}

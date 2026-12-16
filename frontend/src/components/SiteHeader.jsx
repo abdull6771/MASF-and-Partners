@@ -22,10 +22,10 @@ const HERO_ROUTES = new Set(NAV_ITEMS.map((item) => item.to));
 
 function navLinkClass({ isActive }) {
   return [
-    "rounded-md px-2.5 py-2 text-sm font-medium transition",
+    "rounded-md px-2.5 py-2 text-sm font-medium transition-colors xl:px-3",
     isActive
-      ? "font-semibold text-white underline decoration-accent-400 decoration-2 underline-offset-8"
-      : "text-brand-100/80 hover:text-white",
+      ? "text-white underline decoration-brand-200 underline-offset-[7px]"
+      : "text-white/95 hover:bg-white/10 hover:text-white",
   ].join(" ");
 }
 
@@ -53,7 +53,7 @@ function MobileMenu({ panelRef, onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Close menu"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/25 text-white"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -64,6 +64,7 @@ function MobileMenu({ panelRef, onClose }) {
             <li key={item.to}>
               <NavLink
                 to={item.to}
+                onClick={onClose}
                 end={item.to === "/"}
                 className={({ isActive }) =>
                   [
@@ -78,7 +79,8 @@ function MobileMenu({ panelRef, onClose }) {
           ))}
         </ul>
         <Link
-          to="/contact"
+          to="/contact#brief"
+          onClick={onClose}
           className="mt-8 inline-flex items-center justify-center rounded-full bg-accent-400 px-6 py-3.5 text-base font-semibold text-brand-950"
         >
           Request a Consultation
@@ -116,7 +118,7 @@ export default function SiteHeader() {
   // Close the mobile menu whenever the route changes.
   useEffect(() => {
     setOpen(false);
-  }, [location.pathname]);
+  }, [location.key]);
 
   // Focus trap + Escape + scroll lock while the mobile menu is open.
   useEffect(() => {
@@ -150,24 +152,24 @@ export default function SiteHeader() {
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = prevOverflow;
-      (previouslyFocused ?? toggleRef.current)?.focus?.();
+      (previouslyFocused ?? toggleRef.current)?.focus?.({ preventScroll: true });
     };
   }, [open]);
 
   return (
     <header
-      className={`on-dark fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      className={`on-dark fixed inset-x-3 z-50 transition-[top,background-color,box-shadow] duration-200 motion-reduce:transition-none sm:inset-x-5 ${
         solid
-          ? "border-b border-white/10 bg-brand-950/95 shadow-lg shadow-brand-950/20 backdrop-blur"
-          : "border-b border-transparent bg-transparent"
+          ? "top-2 rounded-2xl bg-brand-950/95 shadow-md shadow-brand-950/15 backdrop-blur-md"
+          : "top-3 rounded-t-[1.5rem] bg-linear-to-b from-brand-950/55 to-transparent sm:top-5 sm:rounded-t-[2rem]"
       }`}
     >
-      <div className={`${container} flex h-[4.75rem] items-center justify-between gap-4 lg:h-20`}>
-        <Link to="/" className="flex items-center rounded-md" aria-label="MASF & Partners Limited — home">
-          <BrandMark alt="" className="h-12 w-auto max-h-12 shrink-0 sm:h-14 sm:max-h-14 lg:h-16 lg:max-h-16" />
+      <div className="mx-auto flex h-[4.25rem] w-full max-w-[100rem] items-center gap-3 px-4 sm:h-[4.75rem] sm:px-6 lg:gap-6 lg:px-9">
+        <Link to="/" className="mr-auto flex shrink-0 items-center rounded-md" aria-label="MASF & Partners Limited — home">
+          <BrandMark alt="" className="h-11 w-auto sm:h-12" />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center lg:flex">
           {NAV_ITEMS.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === "/"} className={navLinkClass}>
               {item.label}
@@ -175,17 +177,10 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <a
-            href={company.phones[0].href}
-            className="hidden items-center gap-2 text-sm font-semibold text-brand-100 transition hover:text-white 2xl:inline-flex"
-          >
-            <Phone className="h-4 w-4" aria-hidden="true" />
-            {company.phones[0].display}
-          </a>
+        <div className="flex shrink-0 items-center gap-2">
           <Link
-            to="/contact"
-            className="hidden items-center rounded-full border border-white/30 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 xl:inline-flex"
+            to="/contact#brief"
+            className="hidden min-h-11 items-center rounded-full border border-white/30 bg-brand-950/45 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-950 sm:inline-flex"
           >
             Request a Consultation
           </Link>
@@ -196,7 +191,7 @@ export default function SiteHeader() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label="Open menu"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/25 text-white lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-brand-950/35 text-white hover:bg-brand-950/60 lg:hidden"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>

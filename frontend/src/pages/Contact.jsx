@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -12,9 +13,7 @@ import {
   Send,
 } from "lucide-react";
 import PageHero from "../components/PageHero.jsx";
-import Reveal from "../components/Reveal.jsx";
-import { company, serviceOptions } from "../data/content.js";
-import usePageMeta from "../lib/usePageMeta.js";
+import { company, pillars, serviceOptions } from "../data/content.js";
 import { container } from "../lib/styles.js";
 
 // Deployed separately from the backend? Set VITE_API_BASE_URL to its origin.
@@ -53,16 +52,38 @@ const EMPTY_FORM = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^[0-9+()\s-]{7,20}$/;
+const NAME_LIMIT = 120;
+const ORGANIZATION_LIMIT = 160;
+const MESSAGE_LIMIT = 5000;
 
 function validate(values) {
   const errors = {};
   if (values.name.trim().length < 2) errors.name = "Please enter your full name.";
+  if (values.name.trim().length > NAME_LIMIT) errors.name = `Use up to ${NAME_LIMIT} characters.`;
+  if (values.organization.trim().length > ORGANIZATION_LIMIT)
+    errors.organization = `Use up to ${ORGANIZATION_LIMIT} characters.`;
   if (!EMAIL_RE.test(values.email.trim())) errors.email = "Please enter a valid email address.";
   if (values.phone.trim() && !PHONE_RE.test(values.phone.trim()))
     errors.phone = "Please enter a valid phone number (digits, +, spaces).";
   if (values.message.trim().length < 10)
     errors.message = "Please describe your enquiry in at least 10 characters.";
+  if (values.message.trim().length > MESSAGE_LIMIT)
+    errors.message = `Shorten your brief to ${MESSAGE_LIMIT.toLocaleString("en-GB")} characters or attach a document.`;
   return errors;
+}
+
+function attachmentError(file) {
+  if (!file) return "";
+  const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+  if (!ATTACHMENT_EXTENSIONS.includes(extension))
+    return "Choose a PDF, Word, Excel, PNG or JPG file, or remove the file to continue.";
+  if (file.size > MAX_ATTACHMENT_MB * 1024 * 1024)
+    return `Choose a file up to ${MAX_ATTACHMENT_MB} MB, or remove the file to continue.`;
+  return "";
+}
+
+function focusField(name) {
+  requestAnimationFrame(() => document.getElementById(`contact-${name}`)?.focus());
 }
 
 function Field({ id, label, required = false, error, children }) {
@@ -89,18 +110,28 @@ function Field({ id, label, required = false, error, children }) {
 }
 
 const inputClass = (invalid) =>
-  `w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-brand-500 ${
+  `w-full scroll-mt-28 rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-brand-500 ${
     invalid ? "border-red-400" : "border-slate-300"
   }`;
 
-function ContactForm() {
+function ContactForm({ initialService }) {
   useTurnstileScript();
-  const [values, setValues] = useState(EMPTY_FORM);
+  const [values, setValues] = useState(() => ({ ...EMPTY_FORM, service: initialService }));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | submitting | success | error
   const [serverMessage, setServerMessage] = useState("");
   const [referenceId, setReferenceId] = useState(null);
   const [attachmentName, setAttachmentName] = useState("");
+  const fileInput = useRef(null);
+  const confirmation = useRef(null);
+
+  useEffect(() => {
+    setValues((previous) => ({ ...previous, service: initialService }));
+  }, [initialService]);
+
+  useEffect(() => {
+    if (status === "success") confirmation.current?.focus();
+  }, [status]);
 
   const mailtoHref = useMemo(() => {
     const subject = encodeURIComponent(`Website enquiry — ${values.service}`);
@@ -121,36 +152,32 @@ function ContactForm() {
   function handleChange(event) {
     const { name, value } = event.target;
     setValues((previous) => ({ ...previous, [name]: value }));
+    setErrors((previous) => ({ ...previous, [name]: undefined }));
   }
 
   function handleAttachmentChange(event) {
     const file = event.target.files?.[0];
-    if (!file) {
-      setAttachmentName("");
-      setErrors((previous) => ({ ...previous, attachment: undefined }));
-      return;
-    }
-    const extension = `.${file.name.split(".").pop()?.toLowerCase()}`;
-    let attachmentError;
-    if (!ATTACHMENT_EXTENSIONS.includes(extension)) {
-      attachmentError = "Unsupported file type. Use PDF, Word, Excel, PNG or JPG.";
-    } else if (file.size > MAX_ATTACHMENT_MB * 1024 * 1024) {
-      attachmentError = `File is too large — the maximum is ${MAX_ATTACHMENT_MB} MB.`;
-    }
-    setAttachmentName(attachmentError ? "" : file.name);
-    if (attachmentError) event.target.value = "";
-    setErrors((previous) => ({ ...previous, attachment: attachmentError }));
+    setAttachmentName(file?.name ?? "");
+    setErrors((previous) => ({ ...previous, attachment: attachmentError(file) }));
+  }
+
+  function removeAttachment() {
+    fileInput.current.value = "";
+    setAttachmentName("");
+    setErrors((previous) => ({ ...previous, attachment: undefined }));
+    fileInput.current.focus();
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const nextErrors = { ...validate(values) };
-    if (errors.attachment) nextErrors.attachment = errors.attachment;
+    const nextErrors = validate(values);
+    const fileError = attachmentError(fileInput.current.files[0]);
+    if (fileError) nextErrors.attachment = fileError;
     setErrors(nextErrors);
     const firstError = Object.keys(nextErrors)[0];
     if (firstError) {
-      document.getElementById(`contact-${firstError}`)?.focus();
+      focusField(firstError);
       return;
     }
 
@@ -163,18 +190,35 @@ function ContactForm() {
         method: "POST",
         body: new FormData(form),
       });
-      if (response.ok) {
-        const data = await response.json().catch(() => ({}));
-        setReferenceId(data?.id ?? null);
+      const data = await response.json().catch(() => null);
+      if (response.status === 201 && data?.ok === true && Number.isSafeInteger(data.id) && data.id > 0) {
+        setReferenceId(data.id);
         setStatus("success");
         return;
       }
-      const data = await response.json().catch(() => null);
-      setServerMessage(
-        typeof data?.detail === "string"
-          ? data.detail
-          : "The server could not accept the submission. Please try again, or email us directly."
-      );
+      const fieldErrors = {};
+      if (response.status === 422 && Array.isArray(data?.detail)) {
+        for (const { field, message } of data.detail) {
+          if (Object.hasOwn(EMPTY_FORM, field) && field !== "website" && typeof message === "string") {
+            fieldErrors[field] = message;
+          }
+        }
+      }
+      if ((response.status === 413 || response.status === 422) && typeof data?.detail === "string" && attachmentName) {
+        fieldErrors.attachment = data.detail;
+      }
+      const firstInvalid = Object.keys(fieldErrors)[0];
+      if (firstInvalid) {
+        setErrors(fieldErrors);
+        setServerMessage("Please check the highlighted fields and submit your brief again.");
+        focusField(firstInvalid);
+      } else {
+        setServerMessage(
+          typeof data?.detail === "string"
+            ? data.detail
+            : "We could not confirm receipt. Your brief is still here. Please contact us if you need confirmation."
+        );
+      }
       setStatus("error");
       window.turnstile?.reset?.();
     } catch {
@@ -187,12 +231,13 @@ function ContactForm() {
   }
 
   function reset() {
-    setValues(EMPTY_FORM);
+    setValues({ ...EMPTY_FORM, service: initialService });
     setErrors({});
     setReferenceId(null);
     setServerMessage("");
     setAttachmentName("");
     setStatus("idle");
+    focusField("name");
   }
 
   if (status === "success") {
@@ -202,11 +247,11 @@ function ContactForm() {
         className="flex h-full flex-col items-start justify-center rounded-3xl border border-brand-200 bg-brand-50/70 p-8 sm:p-10"
       >
         <CheckCircle2 className="h-10 w-10 text-brand-600" aria-hidden="true" />
-        <h2 className="mt-5 font-display text-2xl font-bold text-brand-950">
+        <h2 ref={confirmation} tabIndex={-1} className="mt-5 scroll-mt-24 font-display text-2xl font-bold text-brand-950">
           Thank you — your enquiry is in.
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-slate-600">
-          Our team typically responds within one business day.
+          Our Abuja team will follow up using the contact details in your brief.
           {referenceId && (
             <>
               {" "}
@@ -234,8 +279,8 @@ function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <h2 className="font-display text-xl font-bold text-brand-950">Send us your brief</h2>
+    <form aria-labelledby="brief-title" onSubmit={handleSubmit} noValidate className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <h2 id="brief-title" className="font-display text-xl font-bold text-brand-950">Send us your brief</h2>
       <p className="mt-1.5 text-sm text-slate-500">
         Fields marked <span className="font-semibold text-accent-700">*</span> are required.
       </p>
@@ -246,6 +291,9 @@ function ContactForm() {
             id="contact-name"
             name="name"
             type="text"
+            required
+            minLength={2}
+            maxLength={NAME_LIMIT}
             autoComplete="name"
             value={values.name}
             onChange={handleChange}
@@ -261,9 +309,12 @@ function ContactForm() {
             name="organization"
             type="text"
             autoComplete="organization"
+            maxLength={ORGANIZATION_LIMIT}
             value={values.organization}
             onChange={handleChange}
-            className={inputClass(false)}
+            aria-invalid={Boolean(errors.organization)}
+            aria-describedby={errors.organization ? "contact-organization-error" : undefined}
+            className={inputClass(errors.organization)}
             placeholder="Ministry, company or agency"
           />
         </Field>
@@ -272,6 +323,7 @@ function ContactForm() {
             id="contact-email"
             name="email"
             type="email"
+            required
             autoComplete="email"
             value={values.email}
             onChange={handleChange}
@@ -286,6 +338,7 @@ function ContactForm() {
             id="contact-phone"
             name="phone"
             type="tel"
+            maxLength={20}
             autoComplete="tel"
             value={values.phone}
             onChange={handleChange}
@@ -298,13 +351,15 @@ function ContactForm() {
       </div>
 
       <div className="mt-5">
-        <Field id="contact-service" label="Service of interest">
+        <Field id="contact-service" label="Service of interest" error={errors.service}>
           <select
             id="contact-service"
             name="service"
             value={values.service}
             onChange={handleChange}
-            className={inputClass(false)}
+            aria-invalid={Boolean(errors.service)}
+            aria-describedby={errors.service ? "contact-service-error" : undefined}
+            className={inputClass(errors.service)}
           >
             {serviceOptions.map((option) => (
               <option key={option} value={option}>
@@ -321,13 +376,19 @@ function ContactForm() {
             id="contact-message"
             name="message"
             rows={5}
+            required
+            minLength={10}
+            maxLength={MESSAGE_LIMIT}
             value={values.message}
             onChange={handleChange}
             aria-invalid={Boolean(errors.message)}
-            aria-describedby={errors.message ? "contact-message-error" : undefined}
+            aria-describedby={errors.message ? "contact-message-error contact-message-limit" : "contact-message-limit"}
             className={inputClass(errors.message)}
             placeholder="Tell us about the site, the scope and your timeline…"
           />
+          <p id="contact-message-limit" className="mt-1 text-xs text-slate-600">
+            {values.message.length.toLocaleString("en-GB")} of {MESSAGE_LIMIT.toLocaleString("en-GB")} characters
+          </p>
         </Field>
       </div>
 
@@ -337,19 +398,22 @@ function ContactForm() {
             id="contact-attachment"
             name="attachment"
             type="file"
+            ref={fileInput}
             accept={ATTACHMENT_ACCEPT}
             onChange={handleAttachmentChange}
             aria-invalid={Boolean(errors.attachment)}
             aria-describedby={errors.attachment ? "contact-attachment-error" : "contact-attachment-hint"}
-            className="block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-sm text-slate-600 transition file:mr-4 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-brand-800 hover:file:bg-brand-100"
+            className="block w-full scroll-mt-28 cursor-pointer rounded-xl border border-slate-300 bg-white text-sm text-slate-600 transition file:mr-4 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-brand-800 hover:file:bg-brand-100"
           />
           <p id="contact-attachment-hint" className="mt-1.5 flex items-center gap-1 text-xs text-slate-500">
-            <Paperclip className="h-3 w-3" aria-hidden="true" />
-            PDF, Word, Excel or image — up to {MAX_ATTACHMENT_MB} MB.
-            {attachmentName && (
-              <span className="font-medium text-brand-700"> Selected: {attachmentName}</span>
-            )}
+            <Paperclip className="h-3 w-3 shrink-0" aria-hidden="true" />
+            PDF, Word, Excel, PNG or JPG (up to {MAX_ATTACHMENT_MB} MB).
           </p>
+          {attachmentName && (
+            <button type="button" onClick={removeAttachment} className="mt-2 rounded-sm text-sm font-semibold text-brand-700 underline">
+              Remove file
+            </button>
+          )}
         </Field>
       </div>
 
@@ -528,10 +592,19 @@ function ContactDetails() {
 }
 
 export default function Contact() {
-  usePageMeta(
-    "Contact",
-    "Contact MASF & Partners Limited — Suite B21, Business Plaza, Wuse II, Abuja. Call 0903 818 7814 or send your project brief through our enquiry form."
-  );
+  const location = useLocation();
+  const serviceId = new URLSearchParams(location.search).get("service");
+  const initialService = pillars.find((pillar) => pillar.id === serviceId)?.title ?? serviceOptions[0];
+  useEffect(() => {
+    if (location.hash === "#brief" || location.hash === "#contact-details") {
+      const target = document.getElementById(location.hash.slice(1));
+      const frame = requestAnimationFrame(() => {
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: "start" });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [location.key, location.hash]);
 
   return (
     <>
@@ -540,16 +613,25 @@ export default function Contact() {
         title="Tell us what you are planning"
         lede="A tender, a site, a system that keeps failing — describe it and we will come back with a clear next step."
         motif="catenary"
-        stat={{ value: "1 day", label: "Typical response to new enquiries" }}
-      />
+        stat={{ value: "Wuse II", label: "Abuja office" }}
+      >
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-white">
+          <Link to={`/contact${location.search}#brief`} className="rounded-sm underline decoration-brand-300 underline-offset-4">
+            Send a brief
+          </Link>
+          <Link to={`/contact${location.search}#contact-details`} className="rounded-sm underline decoration-brand-300 underline-offset-4">
+            Phone, email and office
+          </Link>
+        </div>
+      </PageHero>
       <section className="py-14 sm:py-16 lg:py-20">
-        <div className={`${container} grid gap-8 lg:grid-cols-[0.9fr_1.1fr]`}>
-          <Reveal className="h-full">
+        <div className={`${container} grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr]`}>
+          <section id="brief" tabIndex={-1} aria-label="Enquiry form" className="min-w-0 scroll-mt-24 rounded-3xl">
+            <ContactForm initialService={initialService} />
+          </section>
+          <section id="contact-details" tabIndex={-1} aria-label="Direct contact details" className="min-w-0 scroll-mt-24 rounded-3xl">
             <ContactDetails />
-          </Reveal>
-          <Reveal delay={100} className="h-full">
-            <ContactForm />
-          </Reveal>
+          </section>
         </div>
       </section>
     </>

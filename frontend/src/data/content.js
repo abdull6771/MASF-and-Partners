@@ -81,8 +81,8 @@ export const company = {
 export const testimonials = [];
 
 export const stats = [
-  { value: "13+", label: "Years in practice", detail: "Delivering since 2013" },
-  { value: "30+", label: "In-house specialists", detail: "Engineers, technologists & field crews" },
+  { value: "7", label: "Instrument systems", detail: "Company-owned field equipment" },
+  { value: "33", label: "Abuja staff", detail: "Technical and support team" },
   { value: "14", label: "Environmental experts", detail: "Multidisciplinary assessment panel" },
   { value: "5", label: "Sectors served", detail: "Government to hospitality" },
 ];
@@ -93,9 +93,9 @@ export const pillars = [
     icon: Leaf,
     title: "Environmental Consultancy",
     summary:
-      "Regulator-ready impact assessments, audits and monitoring — built on data gathered with our own field instrumentation.",
+      "Environmental impact assessments, audits and monitoring supported by our own field instruments.",
     intro:
-      "Regulators, financiers and host communities all ask the same question: can you prove it? Our environmental practice pairs a fourteen-specialist expert panel with company-owned field instrumentation, so every assessment we sign is built on measurements we took ourselves.",
+      "Our environmental panel brings together fourteen specialists, including ecologists, chemists, soil scientists and air-quality experts. The team carries out impact assessments, audits and field monitoring.",
     services: [
       {
         name: "Environmental Impact Assessment (EIA)",
@@ -139,9 +139,9 @@ export const pillars = [
     icon: Zap,
     title: "Electrical & Mechanical Engineering",
     summary:
-      "From 33KV overhead lines to the switchroom — power infrastructure designed, built and maintained by our in-house team.",
+      "Overhead lines, transformer installations, switchgear and building services.",
     intro:
-      "From 33KV overhead lines to the switchroom, we design, build and maintain the power infrastructure organisations depend on — led by a COREN-registered electrical engineer and delivered by an in-house team of engineers and twelve field electricians.",
+      "Our engineers and electricians install and maintain transformers, switchgear, overhead lines and building wiring. In October 2026, NEMSA inspected our transformer installation for a hotel in Lugbe.",
     services: [
       {
         name: "Transformer & Switchgear Installation",
@@ -164,9 +164,9 @@ export const pillars = [
           "Network studies that locate weak points, quantify outage risk and set out the upgrades that deliver the biggest reliability gain per naira.",
       },
       {
-        name: "33KV Overhead Line Construction",
+        name: "33 kV Overhead Line Construction",
         detail:
-          "Route survey, pole erection, conductor stringing and energisation of 33KV overhead lines — including a delivered 7.4-kilometre line in the FCT.",
+          "Construction of overhead power lines. Before incorporation, the firm's principals delivered a 7.4 km line for Capital Science Academy in Kuje.",
       },
     ],
   },
@@ -278,174 +278,255 @@ export const projectCategories = [
 
 export const projects = [
   {
-    title: "7.4km 33KV Overhead Line — Capital Science Academy",
-    location: "Kuje, FCT",
-    year: "2006",
+    id: "abuja-transformer-2026",
+    title: "Hotel transformer installation",
+    location: "Lugbe, Abuja",
+    year: "2026",
     category: "Power & Energy",
-    tags: ["33KV", "Overhead line"],
+    tags: ["100 kVA transformer", "Inspection"],
     description:
-      "Route survey, pole erection, conductor stringing and energisation of a dedicated 7.4-kilometre 33KV overhead line supplying the academy campus.",
+      "MASF installed a transformer and feeder pillar for a hotel. On 11 October 2026, NEMSA found the installation satisfactory at the time of inspection.",
     featured: true,
   },
   {
-    title: "Electrical Upgrade — Oando Station & Chicken Republic",
+    title: "40-extension motel intercom",
+    location: "Niger State",
+    year: "2015",
+    category: "ICT & Telecommunications",
+    tags: ["Hospitality", "Intercom"],
+    description:
+      "Installed a 40-extension intercom for Safara Motel in January 2015.",
+    featured: true,
+  },
+  {
+    title: "Wireless CCTV and staff training",
+    location: "Niger State",
+    year: "2014",
+    category: "Safety & Security",
+    tags: ["CCTV", "Training"],
+    description:
+      "Installed wireless cameras and trained security staff to operate the system in November 2014.",
+  },
+  {
+    title: "Power supply for Hamdala Plaza",
+    location: "Asokoro, Abuja",
+    year: "2014",
+    category: "Power & Energy",
+    tags: ["Commercial power", "Underground cable"],
+    description:
+      "Provided an underground cable supply for the plaza in October 2014.",
+  },
+  {
+    title: "Staff broadband for the Nigerian Army Training Centre",
+    location: "Niger State",
+    year: "2014",
+    category: "ICT & Telecommunications",
+    tags: ["Wireless broadband"],
+    description:
+      "Provided wireless internet access for training centre staff in February 2014.",
+  },
+  {
+    title: "Broadband for an internship training programme",
+    location: "Kaduna and Niger states",
+    year: "2014",
+    category: "ICT & Telecommunications",
+    tags: ["Wireless broadband"],
+    description:
+      "Provided wireless internet access for a US Army internship programme in Nigeria in July 2014.",
+  },
+  {
+    title: "LNG plant installation at Oando stations",
+    location: "Wuse and Kubwa, Abuja",
+    year: "2009",
+    category: "Power & Energy",
+    tags: ["LNG", "Retail stations"],
+    beforeIncorporation: true,
+    description: "Installed LNG plant and accessories at Oando retail stations in April 2009.",
+  },
+  {
+    title: "Electrical upgrade for Oando and Chicken Republic",
     location: "Wuse, Abuja",
     year: "2008",
     category: "Power & Energy",
     tags: ["Transformer", "Security lighting"],
+    beforeIncorporation: true,
     description:
-      "Comprehensive power upgrade for a high-traffic retail and restaurant site, including dedicated transformer installation and perimeter security lighting.",
+      "Installed a transformer and security lighting as part of an upgrade to the filling station and restaurant.",
   },
   {
-    title: "LNG Plant & Accessories — Oando Stations",
-    location: "Wuse I–V & Kubwa, Abuja",
-    year: "2009",
-    category: "Power & Energy",
-    tags: ["LNG", "Multi-site rollout"],
-    description:
-      "Installation of LNG plant and accessories across six Oando retail stations, delivered as a coordinated multi-site programme.",
-  },
-  {
-    title: "Transformer Relocation & 33KV Conversion",
+    title: "Overhead line for Capital Science Academy",
     location: "Kuje, FCT",
     year: "2006",
     category: "Power & Energy",
-    tags: ["500kVA", "300kVA"],
+    tags: ["33 kV", "Overhead line"],
+    beforeIncorporation: true,
     description:
-      "Relocation and conversion of 500kVA and 300kVA transformer substations to 33KV operation, completed with minimal supply interruption.",
+      "Constructed a 7.4 km overhead power line to the academy in December 2006.",
+    featured: true,
   },
   {
-    title: "33KV Line & 500kVA Substation — Oando Aviation Depot",
-    location: "Nnamdi Azikiwe International Airport, Abuja",
+    title: "Transformer relocation and conversion",
+    location: "Kuje, FCT",
     year: "2006",
     category: "Power & Energy",
-    tags: ["Aviation", "Substation"],
+    tags: ["Transformer", "33 kV"],
+    beforeIncorporation: true,
     description:
-      "Construction of a 33KV supply line and installation of a 500kVA transformer substation serving the aviation fuel depot.",
-    featured: true,
+      "Relocated 500 kVA and 300 kVA transformers and converted them for 33 kV supply in November 2006.",
   },
   {
-    title: "Wireless Broadband — Nigerian Army Training Centre",
-    location: "NATRAC, Kontagora Barracks, Niger State",
-    year: "2014",
-    category: "ICT & Telecommunications",
-    tags: ["Wireless", "Defence"],
+    title: "Power supply for Oando Aviation Depot",
+    location: "Abuja, FCT",
+    year: "2006",
+    category: "Power & Energy",
+    tags: ["Aviation", "Transformer"],
+    beforeIncorporation: true,
     description:
-      "Deployment of wireless broadband infrastructure for the Nigerian Army Training Centre — engineered for a demanding, security-conscious environment.",
-    featured: true,
+      "Built an overhead line and installed a 500 kVA transformer for the depot in August 2006.",
   },
   {
-    title: "Broadband Internet — US Army Internship Training",
-    location: "Jaji, Kaduna & Kontagora",
-    year: "2014",
-    category: "ICT & Telecommunications",
-    tags: ["Broadband", "Multi-location"],
-    description:
-      "Broadband internet provisioning supporting a US Army internship training programme across two military locations.",
-  },
-  {
-    title: "Hotel Communications & Security Systems",
-    location: "Niger State",
-    year: "2014–2015",
-    category: "Safety & Security",
-    tags: ["CCTV", "VSAT", "40-line intercom"],
-    description:
-      "Integrated hospitality fit-out: a 40-extension intercom system, wireless CCTV with security-personnel training, and VSAT connectivity with WiFi backhaul.",
+    title: "Estate transformer installation",
+    location: "Lugbe, Abuja",
+    year: "2005",
+    category: "Power & Energy",
+    tags: ["Residential power", "Transformer"],
+    beforeIncorporation: true,
+    description: "Installed a 500 kVA transformer substation for a residential estate in January 2005.",
   },
 ];
 
 export const projectsNote =
-  "Engagements from 2006–2009 were delivered by the firm's principals prior to incorporation and are presented as part of the team's track record.";
+  "The company was incorporated in December 2013. The earlier entries record the team's experience before incorporation.";
+
+export const projectApprovals = [
+  { scope: "Overhead line diversion", location: "Abuja, FCT", issued: "September 2026" },
+  { scope: "Industrial transformer installation", location: "Nasarawa State", issued: "September 2025" },
+];
 
 export const equipment = [
   {
     icon: Gauge,
     name: "GrayWolf AdvancedSense™ Environmental Meter",
-    spec: "Multi-gas monitoring: VOCs, CO₂, CO, O₃, NH₃, H₂S, NO/NO₂, SO₂ and more.",
-    benefit: "A complete ambient-air chemistry snapshot from one instrument, logged digitally for defensible reporting.",
+    image: "/equipment/advanced-sense.webp",
+    spec: "Logs readings from connected probes for gases such as carbon dioxide, carbon monoxide and volatile organic compounds.",
+    benefit: "Field staff can record air-quality readings and add observations on site.",
   },
   {
     icon: Wind,
     name: "GrayWolf 6-Channel Particle Counters",
-    spec: "Handheld counters covering PM0.5 through PM10 and total suspended particulates (TSP).",
-    benefit: "Occupational and ambient dust surveys measured to internationally recognised parameters.",
+    image: "/equipment/particle-counter.webp",
+    spec: "Handheld counters covering PM0.5 through PM10 and total suspended particulates.",
+    benefit: "Measure airborne dust by particle size and log the results during a survey.",
   },
   {
     icon: Droplets,
     name: "Mobile Water Quality Laboratory",
-    spec: "Field laboratory built to the WHO/UNICEF standard for drinking-water testing.",
-    benefit: "Potability results on site — no waiting on distant laboratories, no chain-of-custody gaps.",
+    image: "/equipment/water-lab.webp",
+    spec: "Portable kit for field testing of drinking water and domestic or industrial effluent.",
+    benefit: "Assess water-quality parameters at the sampling site.",
   },
   {
     icon: Plane,
     name: "UAV Aerial Survey Drone",
-    spec: "Unmanned aerial vehicle for site mapping, corridor surveys and visual inspection.",
-    benefit: "Rapid, repeatable aerial coverage of project sites, routes and hard-to-reach assets.",
+    image: "/equipment/survey-drone.webp",
+    spec: "Unmanned aircraft with a ground control station.",
+    benefit: "Provides an aerial view of a site during survey work.",
   },
   {
     icon: Thermometer,
     name: "Multifunction Environment Meter",
+    image: "/equipment/environment-meter.webp",
     spec: "Sound, light, humidity and temperature measurement in a single handheld unit.",
-    benefit: "Workplace and ambient comfort surveys completed in one field visit.",
+    benefit: "Check noise levels, illumination and working conditions on site.",
   },
   {
     icon: FlaskConical,
     name: "BOD Testing Equipment",
+    image: "/equipment/bod-system.webp",
     spec: "Biochemical oxygen demand analysis for wastewater and effluent studies.",
-    benefit: "Quantified organic loading — the number regulators ask for on every discharge permit.",
+    benefit: "Measures the oxygen consumed by microorganisms in a water sample.",
   },
   {
     icon: Signal,
     name: "RF Spectrum & EMF Analyser",
+    image: "/equipment/rf-analyser.webp",
     spec: "Radio-frequency spectrum and electromagnetic-field measurement with ICNIRP exposure calculations.",
-    benefit: "Verified human-exposure compliance around masts, antennas and electrical installations.",
+    benefit: "Records field strength for exposure assessments near communications and electrical equipment.",
   },
 ];
+
+const certificateDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+});
 
 export const credentials = [
   {
     name: "Certificate of Incorporation",
     issuer: "Corporate Affairs Commission (CAC)",
-    status: "RC 1161410 · Issued 23 Dec 2013",
+    badge: "CAC incorporation",
+    status: "Incorporated 23 December 2013",
   },
   {
     name: "Tax Clearance Certificate",
-    issuer: "Federal Inland Revenue Service (FIRS)",
-    status: "Current · Valid to 31 Dec 2026",
+    issuer: "Nigeria Revenue Service (NRS)",
+    badge: "NRS tax clearance",
+    expiresOn: "2026-12-31",
   },
   {
     name: "ECS Compliance Clearance",
     issuer: "Nigeria Social Insurance Trust Fund (NSITF)",
-    status: "Valid to 31 Dec 2026",
+    badge: "NSITF clearance",
+    expiresOn: "2026-12-31",
   },
   {
     name: "Pension Clearance Certificate",
     issuer: "National Pension Commission (PENCOM)",
-    status: "Valid to 31 Dec 2026",
+    badge: "PenCom clearance",
+    expiresOn: "2026-12-31",
   },
   {
     name: "Certificate of Compliance",
     issuer: "Industrial Training Fund (ITF)",
-    status: "Valid to 31 Dec 2026",
+    badge: "ITF compliance",
+    expiresOn: "2026-12-31",
   },
   {
     name: "Interim Registration Report",
     issuer: "Bureau of Public Procurement (BPP)",
-    status: "Registered contractor",
+    badge: "BPP interim registration",
+    expiresOn: "2026-06-30",
   },
   {
-    name: "Corporate Certificate",
+    name: "Electrical Installation Contractor Certification",
     issuer: "Nigerian Electricity Management Services Agency (NEMSA)",
-    status: "Certified for electrical works",
+    badge: "NEMSA electrical contractor",
+    expiresOn: "2027-08-25",
   },
   {
     name: "COREN-Registered Leadership",
     issuer: "Council for the Regulation of Engineering in Nigeria",
-    status: "MD registered R.15,129 · Since 2008",
+    badge: "MD registered with COREN",
+    status: "Managing director registered in 2008",
   },
-];
+].map((credential) => credential.expiresOn
+  ? { ...credential, status: `Certificate expiry ${certificateDate.format(new Date(credential.expiresOn))}` }
+  : credential);
 
-export const certStrip = ["CAC", "FIRS", "NSITF", "PENCOM", "ITF", "BPP", "NEMSA", "COREN"];
+// Nigeria uses West Africa Time. A certificate remains valid throughout its final day.
+const todayInAbuja = new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Lagos" });
+export const certStrip = credentials
+  .filter(({ expiresOn }) => !expiresOn || expiresOn >= todayInAbuja)
+  .map(({ badge }) => badge);
+
+export const boardMembers = [
+  { name: "Engr. Mukhtar Ado", initials: "MA", portrait: "engr-mukhtar-ado.jpg", credentials: "MNSE, MIEEE, MCIA", role: "Chairman and Managing Director" },
+  { name: "Engr. A. M. Lawal", initials: "AL", portrait: "engr-a-m-lawal.jpg", role: "Director" },
+  { name: "Alh. Umar Usman", initials: "UU", portrait: "alh-umar-usman.jpg", role: "Director" },
+  { name: "Engr. A. M. Ganda", initials: "AG", portrait: "engr-a-m-ganda.jpg", role: "Director" },
+  { name: "Mal. Abdu. A. Sule", initials: "AS", portrait: "mal-abdu-a-sule.jpg", role: "Director" },
+  { name: "Arc. Sanusi Idriss", initials: "SI", portrait: "arc-sanusi-idriss.jpg", role: "Director" },
+  { name: "Bar. U. Dikko", initials: "UD", portrait: "bar-u-dikko.jpg", role: "Company Secretary" },
+];
 
 export const coreValues = [
   {
