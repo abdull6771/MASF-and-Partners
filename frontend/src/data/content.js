@@ -289,6 +289,7 @@ export const projects = [
     featured: true,
   },
   {
+    id: "safara-motel-intercom",
     title: "40-extension motel intercom",
     location: "Niger State",
     year: "2015",
@@ -354,6 +355,7 @@ export const projects = [
       "Installed a transformer and security lighting as part of an upgrade to the filling station and restaurant.",
   },
   {
+    id: "kuje-overhead-line",
     title: "Overhead line for Capital Science Academy",
     location: "Kuje, FCT",
     year: "2006",

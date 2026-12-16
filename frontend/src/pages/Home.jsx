@@ -3,32 +3,11 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import AnimatedNumber from "../components/AnimatedNumber.jsx";
 import CertStrip from "../components/CertStrip.jsx";
 import CtaBand from "../components/CtaBand.jsx";
+import HomeHero from "../components/HomeHero.jsx";
 import HomeProjectGallery from "../components/HomeProjectGallery.jsx";
 import HomeServices from "../components/HomeServices.jsx";
 import { equipment, stats, testimonials } from "../data/content.js";
 import "./home.css";
-
-function Hero() {
-  return (
-    <section aria-labelledby="home-title" className="home-landscape on-dark">
-      <img src="/visuals/substation-inspection.webp" alt="" fetchPriority="high" className="home-landscape-image" />
-      <div className="home-landscape-shade" />
-      <div className="rise-in relative mx-auto max-w-5xl px-5 text-center text-white">
-        <h1 id="home-title" className="home-title">
-          <span className="block">Power delivered.</span>
-          <span className="block">Environments protected.</span>
-        </h1>
-        <p className="mx-auto mt-5 max-w-xl text-balance text-base leading-relaxed text-white sm:mt-7 sm:text-xl">
-          Environmental consultancy, power engineering and communications systems from Abuja, Nigeria.
-        </p>
-        <Link to="/contact#brief" className="home-consult">
-          <span><ArrowRight className="size-5" aria-hidden="true" /></span>
-          Request a consultation
-        </Link>
-      </div>
-    </section>
-  );
-}
 
 function About() {
   return (
@@ -113,7 +92,7 @@ function Testimonials() {
 export default function Home() {
   return (
     <>
-      <Hero />
+      <HomeHero />
       <About />
       <HomeServices />
       <HomeProjectGallery />
